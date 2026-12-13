@@ -1,0 +1,139 @@
+{
+  "slug": "warehouse_valuation",
+  "title": "Warehouse Operations, Replenishment & Valuation",
+  "businessScenario": "A warehouse receives supplier purchase orders, routes inventory across locations, reserves quants under concurrent pickers, and posts real-time stock valuation entries directly from stock moves.",
+  "addons": [
+    "purchase",
+    "purchase_stock",
+    "stock",
+    "stock_account"
+  ],
+  "models": [
+    "purchase.order",
+    "purchase.order.line",
+    "stock.picking",
+    "stock.move",
+    "stock.move.line",
+    "stock.quant",
+    "stock.rule",
+    "product.value"
+  ],
+  "steps": [
+    {
+      "id": "confirm_po",
+      "label": "1. Confirm Purchase Order",
+      "actor": "Buyer",
+      "businessAction": "Clicks 'Confirm Order' on a Request for Quotation (RFQ) for storable products (type='consu').",
+      "businessState": "PO moves to 'purchase' state and automatically generates an incoming Receipt (stock.picking).",
+      "accountingStockEffect": "No stock quantity or accounting entry yet; incoming stock.move lines are scheduled and assigned.",
+      "addon": "purchase_stock",
+      "model": "purchase.order",
+      "method": "_create_picking",
+      "bridgeCall": "_create_stock_moves",
+      "tablesWritten": [
+        "purchase_order",
+        "stock_picking",
+        "stock_move"
+      ],
+      "engineeringTip": "In Odoo 18+/20, storable products use type='consu' (with is_storable=True), not legacy type='product'. Always filter product.type == 'consu' cleanly.",
+      "sourceRef": "addons/purchase_stock/models/purchase_order.py:392",
+      "signature": "def _create_picking(self)",
+      "doc": "",
+      "bridgeSourceRef": null,
+      "bridgeSignature": null
+    },
+    {
+      "id": "reserve_quants",
+      "label": "2. Reserve & Lock Stock Quants",
+      "actor": "Warehouse Routing / Picker",
+      "businessAction": "Checks availability or moves stock between warehouse locations via push/pull rules.",
+      "businessState": "Allocates available stock.quant rows onto stock.move.line without overselling across simultaneous pickers.",
+      "accountingStockEffect": "Updates reserved_quantity on stock.quant while keeping total accounting value unchanged.",
+      "addon": "stock",
+      "model": "stock.quant",
+      "method": "_update_reserved_quantity",
+      "bridgeCall": "try_lock_for_update",
+      "tablesWritten": [
+        "stock_quant",
+        "stock_move_line"
+      ],
+      "engineeringTip": "High-volume picking concurrency triggers PostgreSQL SerializationFailure. Odoo 20 uses try_lock_for_update(allow_referencing=True) on stock.quant instead of blind retries.",
+      "sourceRef": "addons/stock/models/stock_quant.py:1148",
+      "signature": "def _update_reserved_quantity(self, product_id, location_id, quantity, lot_id, package_id, owner_id, strict)",
+      "doc": "Increase or decrease `reserved_quantity` of a set of quants for a given set of",
+      "bridgeSourceRef": null,
+      "bridgeSignature": null
+    },
+    {
+      "id": "validate_receipt_valuation",
+      "label": "3. Validate Receipt & Compute Move Value",
+      "actor": "Warehouse Receiver",
+      "businessAction": "Confirms received quantities and clicks 'Validate' on the incoming Receipt.",
+      "businessState": "Receipt transitions to 'done', updating on-hand stock.quant and PO line qty_received.",
+      "accountingStockEffect": "In Odoo 20, stock.valuation.layer is replaced: valuation lives directly on stock.move (value, remaining_qty) plus product.value for manual cost/value adjustments.",
+      "addon": "stock_account",
+      "model": "stock.move",
+      "method": "_action_done",
+      "bridgeCall": "_set_value",
+      "tablesWritten": [
+        "stock_move",
+        "stock_quant",
+        "product_value"
+      ],
+      "engineeringTip": "Never query legacy stock.valuation.layer in Odoo 20. Read valuation from stock.move (value, remaining_qty) and cost adjustments from product.value.",
+      "sourceRef": "addons/stock_account/models/stock_move.py:247",
+      "signature": "def _action_done(self, cancel_backorder)",
+      "doc": "",
+      "bridgeSourceRef": "addons/stock_account/models/stock_move.py:430",
+      "bridgeSignature": "def _set_value(self, recompute_date, skip_check)"
+    },
+    {
+      "id": "auto_valuation_je",
+      "label": "4. Post Automated Valuation Journal Entry",
+      "actor": "Stock Accounting Engine",
+      "businessAction": "Automatically posts perpetual (Anglo-Saxon / automated) inventory valuation entries when moves finish.",
+      "businessState": "Links generated account.move back to stock.move.account_move_id and posts it to the ledger.",
+      "accountingStockEffect": "Debits/credits Stock Valuation and Stock Input/Output accounts grouped by (company_id, partner_id) on company.account_stock_journal_id.",
+      "addon": "stock_account",
+      "model": "stock.move",
+      "method": "_create_account_move",
+      "bridgeCall": "_get_account_move_line_vals",
+      "tablesWritten": [
+        "account_move",
+        "account_move_line",
+        "stock_move"
+      ],
+      "engineeringTip": "Do not summarize 500,000+ stock.move rows with Python filtered()/sum() loops. Use self.env['stock.move']._read_group() at the SQL level.",
+      "sourceRef": "addons/stock_account/models/stock_move.py:258",
+      "signature": "def _create_account_move(self)",
+      "doc": "Create account move for specific location or analytic.",
+      "bridgeSourceRef": "addons/stock_account/models/stock_move.py:303",
+      "bridgeSignature": "def _get_account_move_line_vals(self)"
+    },
+    {
+      "id": "create_vendor_bill",
+      "label": "5. Create Vendor Bill from PO",
+      "actor": "AP Accountant",
+      "businessAction": "Clicks 'Create Bill' on the Purchase Order after receiving goods.",
+      "businessState": "Creates a draft vendor bill (move_type='in_invoice') matched to received quantities.",
+      "accountingStockEffect": "Reconciles Stock Input interim liability against Accounts Payable once the bill is posted.",
+      "addon": "purchase",
+      "model": "purchase.order",
+      "method": "action_create_invoice",
+      "bridgeCall": "_prepare_invoice",
+      "tablesWritten": [
+        "account_move",
+        "account_move_line",
+        "purchase_order_line"
+      ],
+      "engineeringTip": "Override purchase.order._prepare_invoice() and purchase.order.line._prepare_account_move_line() to pass custom vendor bill metadata cleanly.",
+      "sourceRef": "addons/purchase/models/purchase_order.py:826",
+      "signature": "def action_create_invoice(self, attachment_ids)",
+      "doc": "Create the invoice associated to the PO.",
+      "bridgeSourceRef": "addons/purchase/models/purchase_order.py:988",
+      "bridgeSignature": "def _prepare_invoice(self)"
+    }
+  ],
+  "irAccessCount": 35,
+  "modelExtensionCount": 17
+}

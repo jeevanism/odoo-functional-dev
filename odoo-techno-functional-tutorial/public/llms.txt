@@ -1,0 +1,28 @@
+# Odoo 20 Engineering Handbook
+
+> Authoritative, CI-verified Odoo 20.0 engineering patterns for Python developers. Strictly Odoo 20.0 (Python 3.12+, PostgreSQL 16+, unified `ir.access`, Owl 3, JSON-2 external API, Material Symbols).
+
+## Quickstart
+- [Zero-to-First-Success](/quickstart/zero-to-first-success/): Spin up Odoo 20 + PostgreSQL 16 via Docker/DevContainer and run `TransactionCase` tests in under 2 minutes.
+
+## Business Domains (100% CE)
+- [Domain 1: High-Volume B2B Sales & Fulfillment](/domains/sales-and-fulfillment/): Overlapping `sale`, `sale_stock`, `stock`, and `account` flows from Sales Order confirmation to Stock Picking validation and Posted Invoice.
+- [Domain 2: Warehouse Operations & Valuation](/domains/warehouse-and-valuation/): Overlapping `purchase`, `purchase_stock`, `stock`, and `stock_account` flows (`product.value`, `try_lock_for_update()`, `_read_group()` ORM-to-SQL cost simulator).
+
+## Concepts
+- [Unified ir.access Security Model](/concepts/unified-ir-access/): Replacing legacy `ir.model.access.csv` and `ir.rule` with unified `ir.access` (`id,name,model_id,group_id/id,operation,domain`), 15 `crud` codes, empty `group_id` global restrictions, and the `'access'` domain operator.
+- [Upgrade-Safe Inheritance & MRO](/concepts/upgrade-safe-inheritance/): Safe `_inherit`, `_inherits`, Python C3 MRO (`odoo/orm/models.py`), `super()` ordering, and `self.env.context` recursion guards.
+
+## Task Guides
+- [Order-to-Cash: _prepare_invoice()](/tasks/order-to-cash-prepare-invoice/): Propagate custom fields from `sale.order` to `account.move` cleanly without overriding `_create_invoices()`.
+
+## Reference & AI Rules
+- [v19 → v20 Migration Matrix](/reference/v20-migration/): Side-by-side diffs from `odoo/upgrade_code/` (`ir.access`, `product.value`, JSON-2, Parent Accounts, Material Symbols, merged modules).
+- [Odoo 20 AI Coding Rules](/reference/odoo-20-ai-rules/): Verified coding rules preventing legacy v15-v19 hallucinations, including JSON-2 `POST /json/2/<model>/<method>` contract.
+- Downloadable Rules: `/odoo20.cursorrules`
+
+## Interactive Tools
+- [Core Model Map](/tools/model-map/): Clickable SVG relationship diagram across Sales, Warehouse, and Accounting bridge hooks.
+- [Error Hub (Why Did This Break?)](/tools/error-hub/): Searchable Odoo 20.0 CE tracebacks with root causes and fixes.
+- [Generators Workbench](/tools/generators/): Unified `ir.access.csv` Builder, Live XML `<xpath>` Tester, and `__manifest__.py` Scaffolder.
+- [ir.access Builder](/tools/ir-access-builder/): Standalone `ir.access.csv` / XML generator.

@@ -1,0 +1,14 @@
+import { Lesson } from '../types/curriculum';
+import { PILLAR_1_LESSONS } from './lessonsPillar1';
+import { PILLAR_3_LESSONS } from './lessonsPillar3';
+import { PRODUCTION_LESSONS } from './lessonsProduction';
+
+export const ALL_LESSONS: Lesson[] = [
+  ...PILLAR_1_LESSONS,
+  ...PILLAR_3_LESSONS,
+  ...PRODUCTION_LESSONS,
+];
+
+export function getLessonById(id: string): Lesson | undefined {
+  return ALL_LESSONS.find((l) => l.id === id);
+}

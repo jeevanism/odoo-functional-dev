@@ -1,0 +1,25 @@
+# Odoo 20.0 Engineering Rules (.cursorrules / CLAUDE.md)
+# Strict v20.0 standards — never emit deprecated v15-v19 patterns.
+
+## 1. Security: Unified ir.access (NEVER ir.model.access.csv or ir.rule)
+- Always generate `security/ir.access.csv` with header: `id,name,model_id,group_id/id,operation,domain`.
+- `model_id` takes the dot-separated model name directly (e.g. `sale.order`), NEVER `model_sale_order`.
+- `operation` uses compact subset codes of `crud` (`r`, `ru`, `cru`, `crud`, etc.).
+- Leave `group_id/id` empty for global restrictions (such as multi-company `[('company_id', 'in', company_ids)]`).
+- Use `[('parent_field', 'access', 'read')]` to delegate record access to parent models.
+- Test permissions with `.with_user(non_admin_user)` in `TransactionCase`, never only as `OdooBot`/admin.
+
+## 2. External API: JSON-2 (NEVER xmlrpc.client or /jsonrpc)
+- Use `POST /json/2/<model>/<method>` with `Authorization: Bearer <api_key>` and `Content-Type: application/json`.
+- Pass `ids` (empty/omitted for `@api.model` methods), `context`, and named method kwargs in the JSON body.
+
+## 3. Views, Owl 3 & Icons
+- Never use XML `attrs` or `states` attributes; use Python expressions directly in `invisible`, `readonly`, `required`.
+- Use Material Symbols iconography instead of legacy Font Awesome `fa-*` classes.
+- Write upgrade-safe `<xpath>` expressions targeting semantic `name` attributes and `field` anchors, never positional `div[3]/group[2]`.
+
+## 4. ORM, Inheritance & Transactions
+- Always call `super()` cleanly; avoid bypassing `_prepare_invoice()` or `_prepare_procurement_values()`.
+- Guard recursive `write()` overrides with `self.env.context` flags.
+- Never call `self.env.cr.commit()` inside model business logic or tests; use `with self.env.cr.savepoint():` when catching expected database errors.
+- Avoid N+1 queries inside loops; prefer `search_fetch()`, `_read_group()`, `mapped()`, and recordset set operations.

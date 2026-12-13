@@ -1,0 +1,44 @@
+{
+  "source": "odoo-20.0-ref/odoo/addons/base/models/ir_access.py",
+  "csvHeader": "id,name,model_id,group_id/id,operation,domain",
+  "operations": {
+    "c": "Create",
+    "r": "Read",
+    "u": "Update",
+    "d": "Delete"
+  },
+  "evalContextVariables": [
+    { "name": "user", "description": "Current res.users record (empty context)" },
+    { "name": "company_ids", "description": "Active allowed company IDs from company switcher" },
+    { "name": "company_id", "description": "Current active company ID" },
+    { "name": "time", "description": "Python time module from safe_eval" }
+  ],
+  "commonModels": [
+    "sale.order",
+    "sale.order.line",
+    "stock.picking",
+    "stock.move",
+    "account.move",
+    "account.move.line",
+    "purchase.order",
+    "res.partner",
+    "handbook.engineering.note"
+  ],
+  "commonGroups": [
+    { "id": "", "label": "Global Restriction (empty group_id)" },
+    { "id": "base.group_user", "label": "Internal User (base.group_user)" },
+    { "id": "base.group_portal", "label": "Portal User (base.group_portal)" },
+    { "id": "sales_team.group_sale_salesman", "label": "Salesperson: Own Documents (sales_team.group_sale_salesman)" },
+    { "id": "sales_team.group_sale_salesman_all_leads", "label": "Salesperson: All Documents (sales_team.group_sale_salesman_all_leads)" },
+    { "id": "sales_team.group_sale_manager", "label": "Sales Administrator (sales_team.group_sale_manager)" },
+    { "id": "account.group_account_invoice", "label": "Billing (account.group_account_invoice)" },
+    { "id": "stock.group_stock_user", "label": "Inventory User (stock.group_stock_user)" }
+  ],
+  "domainPresets": [
+    { "label": "None (Model-wide permission)", "value": "" },
+    { "label": "Own records (user_id = user.id)", "value": "[('user_id', '=', user.id)]" },
+    { "label": "Multi-company isolation (company_id in company_ids)", "value": "[('company_id', 'in', company_ids)]" },
+    { "label": "Delegate read to parent order_id ('access' operator)", "value": "[('order_id', 'access', 'read')]" },
+    { "label": "Delegate read to parent move_id ('access' operator)", "value": "[('move_id', 'access', 'read')]" }
+  ]
+}

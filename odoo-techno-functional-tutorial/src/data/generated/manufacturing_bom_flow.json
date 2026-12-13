@@ -1,0 +1,93 @@
+{
+  "slug": "manufacturing_bom",
+  "title": "Manufacturing & Sub-Assembly BoMs",
+  "businessScenario": "A factory confirms Manufacturing Orders from Bills of Materials, reserves raw components from stock, handles flexible consumption during production, and computes finished-goods unit cost.",
+  "addons": [
+    "mrp",
+    "mrp_account",
+    "stock",
+    "purchase"
+  ],
+  "models": [
+    "mrp.production",
+    "mrp.bom",
+    "mrp.bom.line",
+    "mrp.workorder",
+    "stock.move",
+    "stock.rule"
+  ],
+  "steps": [
+    {
+      "id": "confirm_mo",
+      "label": "1. Confirm Manufacturing Order",
+      "actor": "Production Planner",
+      "businessAction": "Confirms a Manufacturing Order (mrp.production) linked to a Bill of Materials (mrp.bom).",
+      "businessState": "Generates raw component demand moves (move_raw_ids) and finished product receipt moves (move_finished_ids).",
+      "accountingStockEffect": "Reserves available raw components in stock.quant; creates replenishment demand if sub-assemblies or MTO rules apply.",
+      "addon": "mrp",
+      "model": "mrp.production",
+      "method": "action_confirm",
+      "bridgeCall": "_get_moves_raw_values",
+      "tablesWritten": [
+        "mrp_production",
+        "stock_move",
+        "stock_quant"
+      ],
+      "engineeringTip": "Override _get_moves_raw_values() or _get_moves_finished_values() to inject custom fields from mrp.production onto component/finished stock moves.",
+      "sourceRef": "addons/mrp/models/mrp_production.py:1765",
+      "signature": "def action_confirm(self)",
+      "doc": "",
+      "bridgeSourceRef": "addons/mrp/models/mrp_production.py:1453",
+      "bridgeSignature": "def _get_moves_raw_values(self)"
+    },
+    {
+      "id": "produce_consume",
+      "label": "2. Consume Components & Mark Done",
+      "actor": "Shop-Floor Operator",
+      "businessAction": "Records produced quantity and validates component consumption via Odoo 20's unified Produce flow.",
+      "businessState": "Consumes raw components, validates finished stock moves, and checks _get_consumption_issues() if BoM tolerances are enforced.",
+      "accountingStockEffect": "Decrements raw component quants and adds finished goods to warehouse inventory.",
+      "addon": "mrp",
+      "model": "mrp.production",
+      "method": "button_mark_done",
+      "bridgeCall": "_get_consumption_issues",
+      "tablesWritten": [
+        "mrp_production",
+        "stock_move",
+        "stock_move_line",
+        "stock_quant"
+      ],
+      "engineeringTip": "Pass skip_consumption=True in context only when automated batch flows explicitly intend to bypass consumption warning wizards.",
+      "sourceRef": "addons/mrp/models/mrp_production.py:2403",
+      "signature": "def button_mark_done(self)",
+      "doc": "",
+      "bridgeSourceRef": "addons/mrp/models/mrp_production.py:1897",
+      "bridgeSignature": "def _get_consumption_issues(self)"
+    },
+    {
+      "id": "mrp_costing",
+      "label": "3. Compute Finished Cost & Post Accounting",
+      "actor": "Cost Accounting Engine",
+      "businessAction": "Calculates finished-goods unit cost from consumed components and workcenter/labor costs.",
+      "businessState": "Updates finished stock.move value and posts automated inventory valuation entries.",
+      "accountingStockEffect": "In Odoo 20 CE (mrp_account), _cal_price() aggregates consumed move values + workorder cost directly onto finished stock.move records and posts account.move.",
+      "addon": "mrp_account",
+      "model": "mrp.production",
+      "method": "_cal_price",
+      "bridgeCall": "_post_inventory",
+      "tablesWritten": [
+        "stock_move",
+        "account_move",
+        "account_move_line"
+      ],
+      "engineeringTip": "Always test manufacturing valuation with TransactionCase + .with_company() so multi-company cost journals and WIP accounts match production.",
+      "sourceRef": "addons/mrp_account/models/mrp_production.py:91",
+      "signature": "def _cal_price(self, consumed_moves)",
+      "doc": "Set a price unit on the finished move according to `consumed_moves`.",
+      "bridgeSourceRef": "addons/mrp_account/models/mrp_production.py:174",
+      "bridgeSignature": "def _post_inventory(self, cancel_backorder)"
+    }
+  ],
+  "irAccessCount": 22,
+  "modelExtensionCount": 12
+}

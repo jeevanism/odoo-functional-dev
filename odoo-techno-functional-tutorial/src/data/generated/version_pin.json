@@ -1,0 +1,10 @@
+{
+  "odooVersion": "20.0",
+  "odooBranch": "20.0",
+  "odooCommit": "ef61dbd2e967a67f3e094a4bdbf1d054d92f99ee",
+  "odooShortSha": "ef61dbd2",
+  "odooCommitDate": "2026-12-13",
+  "dockerImage": "odoo:20.0",
+  "postgresImage": "postgres:16-alpine",
+  "pythonMin": "3.12"
+}
