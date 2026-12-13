@@ -156,12 +156,6 @@ export default function App() {
             >
               Generators
             </button>
-            <a href="/llms.txt" className="hover:text-slate-900 transition-colors font-mono">
-              llms.txt
-            </a>
-            <a href="/odoo20.cursorrules" className="hover:text-slate-900 transition-colors font-mono">
-              .cursorrules
-            </a>
           </div>
         </div>
       </footer>
