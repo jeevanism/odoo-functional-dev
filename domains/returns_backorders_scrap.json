@@ -1,0 +1,66 @@
+{
+  "slug": "returns_backorders_scrap",
+  "title": "Warehouse Returns, Backorders & Scrap Valuation",
+  "businessScenario": "Warehouse teams process partial deliveries with automatic backorders, execute Odoo 20 simplified returns directly on pickings, and scrap damaged stock directly via stock.move.action_scrap().",
+  "addons": ["stock", "stock_account", "sale_stock"],
+  "models": [
+    "stock.picking",
+    "stock.move",
+    "stock.move.line",
+    "stock.scrap.reason.tag"
+  ],
+  "hookPrefixes": [
+    "action_return",
+    "_create_return",
+    "_create_backorder",
+    "action_scrap",
+    "_action_scrap",
+    "_prepare_return",
+    "_action_done",
+    "_set_value"
+  ],
+  "flowSteps": [
+    {
+      "id": "backorder_split",
+      "label": "1. Partial Delivery & Backorder Split",
+      "actor": "Warehouse Picker",
+      "businessAction": "Validates 6 of 10 ordered units on a Delivery Order and confirms Backorder creation.",
+      "businessState": "Original picking marks 6 units 'done'; _create_backorder() splits remaining 4 units into a linked backorder picking.",
+      "accountingStockEffect": "Only the 6 delivered units update stock.quant and move-level valuation (stock.move.value).",
+      "addon": "stock",
+      "model": "stock.picking",
+      "method": "_create_backorder",
+      "bridgeCall": "_create_backorder_picking",
+      "tablesWritten": ["stock_picking", "stock_move", "stock_move_line"],
+      "engineeringTip": "Pass cancel_backorder=True in context only when automated workflows intentionally discard remaining quantities."
+    },
+    {
+      "id": "simplified_return",
+      "label": "2. Odoo 20 Simplified Return / Exchange",
+      "actor": "Returns Clerk",
+      "businessAction": "Clicks Return on a done picking (or Return All / Exchange) directly on stock.picking.",
+      "businessState": "action_return() calls _create_return(), cloning reverse moves linked via origin_returned_move_id without legacy popup wizard state.",
+      "accountingStockEffect": "Reverses physical quants and recomputes move valuation via stock_account when the return picking validates.",
+      "addon": "stock",
+      "model": "stock.picking",
+      "method": "action_return",
+      "bridgeCall": "_create_return",
+      "tablesWritten": ["stock_picking", "stock_move", "stock_quant"],
+      "engineeringTip": "Hook into stock.picking._prepare_return_picking_default_values() or _prepare_return_move_default_values() instead of legacy stock.return.picking transient wizards."
+    },
+    {
+      "id": "move_scrap",
+      "label": "3. Unified Scrap on stock.move (is_scrap)",
+      "actor": "Quality Inspector",
+      "businessAction": "Scraps damaged inventory with a Stock Scrap Reason Tag.",
+      "businessState": "Odoo 20 CE replaces standalone stock.scrap with stock.move.action_scrap() -> _action_scrap() (is_scrap=True, scrap_reason_tag_ids).",
+      "accountingStockEffect": "Moves inventory into scrap location, optionally triggers replenishment (should_replenish_scrapped), and posts valuation write-off via _action_done().",
+      "addon": "stock",
+      "model": "stock.move",
+      "method": "action_scrap",
+      "bridgeCall": "_action_scrap",
+      "tablesWritten": ["stock_move", "stock_move_line", "stock_quant", "account_move"],
+      "engineeringTip": "Do not reference legacy model stock.scrap in Odoo 20 CE. Filter scrapped moves using ('is_scrap', '=', True) and tags on stock.scrap.reason.tag."
+    }
+  ]
+}

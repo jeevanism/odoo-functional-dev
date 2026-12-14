@@ -256,4 +256,93 @@ for order in orders:
       'psql -d odoo20_dev -c "SELECT module, name, noupdate FROM ir_model_data WHERE model = \'ir.sequence\';"',
     relatedLessonId: 'data-files-noupdate',
   },
+  {
+    id: 'removed-svl',
+    errorType: "KeyError: 'stock.valuation.layer'",
+    signature: "KeyError: 'stock.valuation.layer'",
+    category: 'Performance',
+    frequency: 'Production Critical',
+    symptoms:
+      'Upgraded Odoo 17–19 inventory valuation reports or custom stock hooks crash immediately on registry lookup.',
+    rootCause:
+      'Odoo 20.0 CE removes stock.valuation.layer. Move values are stored directly on stock.move (value, remaining_qty), and manual valuation history lives on product.value.',
+    brokenCode: `layers = self.env["stock.valuation.layer"].search([
+    ("product_id", "=", product.id),
+])`,
+    brokenLanguage: 'python',
+    fixedCode: `grouped = self.env["stock.move"]._read_group(
+    domain=[("product_id", "=", product.id), ("state", "=", "done")],
+    groupby=["product_id"],
+    aggregates=["value:sum", "remaining_qty:sum"],
+)`,
+    fixedLanguage: 'python',
+    debugCommand:
+      'grep -rn "stock.valuation.layer" custom_addons/',
+    relatedLessonId: 'p2p-valuation',
+  },
+  {
+    id: 'removed-stock-scrap',
+    errorType: "KeyError: 'stock.scrap'",
+    signature: "KeyError: 'stock.scrap'",
+    category: 'ORM',
+    frequency: 'Common',
+    symptoms:
+      'Custom scrap scripts or automated quality-rejection workflows crash immediately on env["stock.scrap"].',
+    rootCause:
+      'Odoo 20.0 CE unifies scrap directly on stock.move (is_scrap=True, action_scrap(), scrap_reason_tag_ids).',
+    brokenCode: `scrap = self.env["stock.scrap"].create({
+    "product_id": product.id,
+    "scrap_qty": 1.0,
+})`,
+    brokenLanguage: 'python',
+    fixedCode: `move = self.env["stock.move"].create({
+    "product_id": product.id,
+    "quantity": 1.0,
+    "is_scrap": True,
+    "scrap_reason_tag_ids": [(4, reason_tag.id)],
+})
+move.action_scrap()`,
+    fixedLanguage: 'python',
+    debugCommand:
+      'grep -rn "stock.scrap" custom_addons/',
+    relatedLessonId: 'returns-backorders-scrap',
+  },
+  {
+    id: 'json2-unprocessable-ids',
+    errorType: '422 UnprocessableEntity (/json/2/)',
+    signature: 'cannot call res.partner.search with ids',
+    category: 'ORM',
+    frequency: 'Common',
+    symptoms:
+      'External JSON-2 integration calling POST /json/2/<model>/<method> fails with HTTP 422.',
+    rootCause:
+      'WebJson2Controller (addons/rpc/controllers/json2.py:75) rejects non-empty ids on @api.model methods and validates kwargs with inspect.signature().',
+    brokenCode: `# Passing ids to an @api.model method on /json/2/
+{"ids": [1], "domain": [["is_company", "=", true]]}`,
+    brokenLanguage: 'json',
+    fixedCode: `# Omit ids on @api.model methods; pass only signature kwargs
+{"domain": [["is_company", "=", true]], "limit": 5}`,
+    fixedLanguage: 'json',
+    debugCommand:
+      'curl -i -X POST "$ODOO_URL/json/2/res.partner/search" -H "Authorization: Bearer $API_KEY" -H "Content-Type: application/json" -d \'{"domain": [], "limit": 5}\'',
+    relatedLessonId: 'json2-api-security',
+  },
+  {
+    id: 'search-filter-rng-error',
+    errorType: 'ParseError: Invalid <filter> attribute',
+    signature: 'Invalid attribute start_month on element filter (RNG validation failed)',
+    category: 'Views & XML',
+    frequency: 'Common',
+    symptoms:
+      'Upgrading a custom search view to Odoo 20 fails during XML RelaxNG schema validation.',
+    rootCause:
+      'Odoo 20 removed start_month, end_month, start_year, and end_year attributes from <filter date="..."/> (see odoo/upgrade_code/20.0-00-search-date-filters.py).',
+    brokenCode: `<filter name="filter_date" date="date_order" start_month="-2" end_month="0"/>`,
+    brokenLanguage: 'xml',
+    fixedCode: `<filter name="filter_date" date="date_order"/>`,
+    fixedLanguage: 'xml',
+    debugCommand:
+      'grep -rnE "start_month|end_month|start_year|end_year" custom_addons/',
+    relatedLessonId: 'resilient-xml-owl',
+  },
 ];

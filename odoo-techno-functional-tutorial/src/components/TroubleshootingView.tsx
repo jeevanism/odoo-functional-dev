@@ -106,7 +106,7 @@ export function TroubleshootingView({ onOpenLesson }: TroubleshootingViewProps) 
             }}
             className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 rounded-md"
           >
-            Show all 10 production errors
+            Show all {TROUBLESHOOTING_ITEMS.length} production errors
           </button>
         </div>
       ) : (

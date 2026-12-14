@@ -1,0 +1,51 @@
+{
+  "slug": "high_sku_catalog",
+  "title": "High-SKU Catalogs, Pricelists & Search Performance",
+  "businessScenario": "A distributor with 50,000+ SKUs needs sub-second order-entry search, sparse barcode indexing, and batch pricelist evaluation without O(N) Python loops.",
+  "addons": ["product", "sale"],
+  "models": [
+    "product.template",
+    "product.product",
+    "product.category",
+    "product.pricelist",
+    "product.pricelist.item",
+    "sale.order.line"
+  ],
+  "hookPrefixes": [
+    "_compute_price_rule",
+    "_get_product_price",
+    "_search_",
+    "_compute_display_name",
+    "_get_pricelist"
+  ],
+  "flowSteps": [
+    {
+      "id": "trigram_search",
+      "label": "1. Substring Catalog Search (index='trigram')",
+      "actor": "Salesperson",
+      "businessAction": "Types a partial product name into a Many2one dropdown on a 50,000-SKU Sales Order.",
+      "businessState": "Odoo evaluates name ilike '%term%' using PostgreSQL pg_trgm GIN/GiST index instead of sequential table scans.",
+      "accountingStockEffect": "Read-only query; zero stock or ledger mutations.",
+      "addon": "product",
+      "model": "product.template",
+      "method": "_search_display_name",
+      "bridgeCall": "_compute_display_name",
+      "tablesWritten": ["product_template", "product_product"],
+      "engineeringTip": "Set index='trigram' on high-cardinality Char fields queried with ilike, and index='btree_not_null' on sparse optional identifiers like barcode or default_code."
+    },
+    {
+      "id": "pricelist_compute",
+      "label": "2. Evaluate Pricelist Rules & Discounts",
+      "actor": "Pricing Engine",
+      "businessAction": "Selects a customer pricelist and adds product lines to a Sales Order.",
+      "businessState": "Resolves matching product.pricelist.item rules across product, variant, category, and min_quantity tiers.",
+      "accountingStockEffect": "Determines unit price and discount before tax computation on sale.order.line.",
+      "addon": "product",
+      "model": "product.pricelist",
+      "method": "_compute_price_rule",
+      "bridgeCall": "_compute_price_rule_multi",
+      "tablesWritten": ["product_pricelist_item", "sale_order_line"],
+      "engineeringTip": "Batch pricelist lookups with _compute_price_rule_multi() across recordsets rather than calling _get_product_price() one product at a time inside loops."
+    }
+  ]
+}

@@ -259,4 +259,104 @@ total_value = sum(layers.mapped("value"))`,
     verifyCommand:
       'odoo-bin -d odoo20_dev -u custom_warehouse_valuation --test-tags /custom_warehouse_valuation --stop-after-init',
   },
+  {
+    id: 'search-date-filters',
+    category: 'Views & Search',
+    legacyTitle: 'start_month / end_month / start_year / end_year on <filter>',
+    v20Title: 'Clean <filter date="..."/> Without Range Attributes',
+    summary:
+      'Odoo 20 drops start_month, end_month, start_year, and end_year attributes from date search filters—they fail RelaxNG view validation.',
+    impactLevel: 'Breaking',
+    legacyFile: 'views/legacy_search.xml (<= v19)',
+    legacyLanguage: 'xml',
+    legacyCode: `<!-- Fails Odoo 20.0 RNG view validation! -->
+<filter name="filter_date" date="date_order"
+        start_month="-2" end_month="0" start_year="-1" end_year="0"/>`,
+    v20File: 'views/v20_search.xml (Odoo 20.0 CE Native)',
+    v20Language: 'xml',
+    v20Code: `<!-- Verified in odoo/upgrade_code/20.0-00-search-date-filters.py -->
+<filter name="filter_date" date="date_order"/>`,
+    migrationChecklist: [
+      'Remove start_month, end_month, start_year, and end_year attributes from every <filter> node in XML search views.',
+      'Use odoo/upgrade_code/20.0-00-search-date-filters.py to strip them automatically across custom addons.',
+    ],
+    verifyCommand:
+      'grep -rnE "start_month|end_month|start_year|end_year" custom_addons/',
+  },
+  {
+    id: 'ormcache-transaction',
+    category: 'ORM Cache',
+    legacyTitle: 'registry.clear_cache()',
+    v20Title: 'transaction.invalidate_ormcache()',
+    summary:
+      'Odoo 20 replaces registry.clear_cache() calls with transaction-scoped cache invalidation via invalidate_ormcache().',
+    impactLevel: 'Deprecation',
+    legacyFile: 'models/legacy_cache.py (<= v19)',
+    legacyLanguage: 'python',
+    legacyCode: `self.env.registry.clear_cache()`,
+    v20File: 'models/v20_cache.py (Odoo 20.0 CE Native)',
+    v20Language: 'python',
+    v20Code: `# Verified in odoo/upgrade_code/19.4-00-ormcache-on-transaction.py
+self.env.transaction.invalidate_ormcache()`,
+    migrationChecklist: [
+      'Replace registry.clear_cache() with self.env.transaction.invalidate_ormcache() (or invalidate_ormcache("stable") for ir.access-style stable caches).',
+    ],
+    verifyCommand:
+      'grep -rn "clear_cache" custom_addons/',
+  },
+  {
+    id: 'stock-scrap-unified',
+    category: 'Inventory & Scrap',
+    legacyTitle: 'Standalone stock.scrap Model',
+    v20Title: 'Unified Scrap on stock.move (is_scrap=True)',
+    summary:
+      'Odoo 20.0 CE removes the standalone stock.scrap model and unifies scrap directly onto stock.move with is_scrap=True, action_scrap(), and stock.scrap.reason.tag.',
+    impactLevel: 'Breaking',
+    legacyFile: 'models/legacy_scrap.py (<= v19)',
+    legacyLanguage: 'python',
+    legacyCode: `scrap = self.env["stock.scrap"].create({
+    "product_id": product.id,
+    "scrap_qty": 1.0,
+})
+scrap.action_validate()`,
+    v20File: 'models/v20_scrap.py (Odoo 20.0 CE Native)',
+    v20Language: 'python',
+    v20Code: `# Verified in addons/stock/models/stock_move.py:3009
+move = self.env["stock.move"].create({
+    "product_id": product.id,
+    "quantity": 1.0,
+    "is_scrap": True,
+    "scrap_reason_tag_ids": [(4, reason_tag.id)],
+})
+move.action_scrap()`,
+    migrationChecklist: [
+      'Replace self.env["stock.scrap"] references with stock.move filtered on ("is_scrap", "=", True).',
+      'Remember stock.picking.move_ids excludes scrap moves by domain—search stock.move directly when reporting scrap.',
+    ],
+    verifyCommand:
+      'odoo-bin -d odoo20_dev -u custom_returns_scrap_v20 --test-tags /custom_returns_scrap_v20 --stop-after-init',
+  },
+  {
+    id: 'owl3-upgrade',
+    category: 'Frontend (Owl 3)',
+    legacyTitle: 'Owl 2 Component & Lifecycle Hooks',
+    v20Title: 'Owl 3 Migration (odoo/upgrade_code/owl3-migration.py)',
+    summary:
+      'Odoo 20 upgrades the frontend framework to Owl 3. Use Odoo’s official owl3-migration.py codemod to migrate JS imports, template expressions, and lifecycle hooks.',
+    impactLevel: 'Architecture Shift',
+    legacyFile: 'static/src/components/legacy_widget.js (Owl 2)',
+    legacyLanguage: 'js',
+    legacyCode: `// Check custom Owl 2 components before deploying to Odoo 20
+// e.g., deprecated template/hook syntax flagged by owl3-migration.py`,
+    v20File: 'static/src/components/v20_widget.js (Owl 3)',
+    v20Language: 'js',
+    v20Code: `# Run Odoo 20's official codemod from odoo-20.0-ref:
+# python3 -m odoo.cli.upgrade_code --addons-path custom_addons --script owl3-migration`,
+    migrationChecklist: [
+      'Run odoo/upgrade_code/owl3-migration.py against custom static/src JS and XML templates.',
+      'Review any dynamic renderToString / renderAt templates manually after running the codemod.',
+    ],
+    verifyCommand:
+      'python3 -m odoo.cli.upgrade_code --addons-path custom_addons --from 19.0 --to 20.0 --dry-run',
+  },
 ];
