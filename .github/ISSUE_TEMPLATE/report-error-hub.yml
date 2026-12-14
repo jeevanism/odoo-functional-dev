@@ -1,0 +1,80 @@
+name: "Error Hub: Submit Odoo 20 Traceback"
+description: Submit a common Odoo 20 CE runtime error, silent bug, or traceback with its fix (no TypeScript needed).
+title: "[Error Hub]: "
+labels: ["content:error-hub", "odoo-20.0"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share a real **Odoo 20.0 Community Edition (CE)** bug or traceback. Maintainers will format and publish approved entries into the Error Hub with credit to you.
+
+  - type: input
+    id: error_type
+    attributes:
+      label: Error Name / Title
+      description: e.g., Expected singleton, SerializationFailure, AccessError on /json/2/
+      placeholder: Expected singleton on custom compute method
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - ORM
+        - Security
+        - Database
+        - Views & XML
+        - Multi-Company
+        - Performance
+    validations:
+      required: true
+
+  - type: input
+    id: signature
+    attributes:
+      label: Exact Traceback or Error Signature
+      placeholder: "ValueError: Expected singleton: sale.order(1, 2)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: root_cause
+    attributes:
+      label: Symptoms & Root Cause
+      description: Why does this break in Odoo 20.0 CE, and when do developers usually hit it?
+    validations:
+      required: true
+
+  - type: textarea
+    id: broken_code
+    attributes:
+      label: Broken Code Example
+      description: Paste the short buggy Python / XML / CSV snippet.
+      render: python
+    validations:
+      required: true
+
+  - type: textarea
+    id: fixed_code
+    attributes:
+      label: Clean Odoo 20.0 Fix
+      description: Paste the upgrade-safe, Odoo 20 CE fix.
+      render: python
+    validations:
+      required: true
+
+  - type: input
+    id: oca_or_core_ref
+    attributes:
+      label: Odoo Core / OCA 20.0 Source Reference (optional)
+      placeholder: "e.g., addons/sale/models/sale_order.py or https://github.com/OCA/..."
+
+  - type: checkboxes
+    id: ce_confirm
+    attributes:
+      label: Community Edition & Version Confirmation
+      options:
+        - label: I confirm this uses 100% Odoo 20.0 Community Edition (CE) / open-source OCA patterns with zero Enterprise (EE) code.
+          required: true

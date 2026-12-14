@@ -70,15 +70,12 @@ bun run build
 
 ## Contributing (Community Contributions Welcome!)
 
-We warmly welcome contributions from the Odoo developer community to expand and sharpen this documentation!
+We warmly welcome contributions from the Odoo developer community! You **do not need to know TypeScript or fork the codebase** to contribute:
 
-Ideas for contributions:
-* **New Odoo 20 CE Business Domains** (e.g., High-SKU Catalogs & Trigram Indexing, Returns & Scrap, Multi-Currency Reconciliation).
-* **More "Spot the Bug" PR Review Challenges** based on real production incidents you have solved.
-* **Additional Traceback Entries** in the Error Hub and **v19 → v20 Migration Diffs**.
-* **Domain Extraction Configs** (`domains/*.json`) for `scripts/extract_domain_feed.py`.
+* **No-Code Browser Submission (Easiest):** Click **[New Issue](https://github.com/jeevanism/odoo-functional-dev/issues/new/choose)** and use one of our structured GitHub Issue Forms (`Error Hub Traceback`, `Spot the Bug PR Challenge`, `v20 Migration Diff`, or `New Lesson / Domain Proposal`).
+* **Direct Pull Requests (`20.0` branch):** Add strongly typed entries in `odoo-techno-functional-tutorial/src/data/` or extraction configs in `domains/*.json` (`scripts/extract_domain_feed.py`).
 
-### Contribution Guidelines
-1. **100% Odoo 20.0 Community Edition (CE) Only:** Do not submit proprietary Enterprise (`EE`) code or legacy v14–v19 anti-patterns as recommended solutions.
-2. **Source-Verified:** Verify model names, field names, and method signatures directly against `odoo/odoo` branch `20.0`.
-3. **Verify Before Opening a PR:** Ensure `bun run lint` and `bun run build` pass inside `odoo-techno-functional-tutorial/`.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for templates and guidelines:
+1. **100% Odoo 20.0 Community Edition (CE) Only:** No proprietary Enterprise (`EE`) code or legacy v14–v19 anti-patterns as recommended solutions.
+2. **Source-Verified & OCA Attributed:** Verify APIs against `odoo/odoo` (`20.0`) or link upstream OCA `20.0` repositories directly.
+3. **Verify Code PRs Before Opening:** Ensure `bun run lint` and `bun run build` pass inside `odoo-techno-functional-tutorial/`.

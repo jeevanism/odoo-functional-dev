@@ -1,0 +1,49 @@
+name: "Spot the Bug: Submit PR Review Challenge"
+description: Propose a short 5–15 line Odoo 20 code snippet hiding 1–3 realistic production bugs.
+title: "[PR Challenge]: "
+labels: ["content:pr-challenge", "odoo-20.0"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Propose a realistic **Spot the Bug** pull-request diff card for Odoo 20 developers (e.g., N+1 query in a loop, missing `check_company=True`, `.sudo()` leak, `cr.commit()`, or legacy `ir.access`).
+
+  - type: input
+    id: challenge_title
+    attributes:
+      label: Challenge Title
+      placeholder: Bulk Invoice Sync on Pickings
+    validations:
+      required: true
+
+  - type: textarea
+    id: scenario
+    attributes:
+      label: Realistic PR Scenario
+      description: 1–2 sentences describing what the developer was trying to implement.
+    validations:
+      required: true
+
+  - type: textarea
+    id: diff_code
+    attributes:
+      label: Buggy PR Snippet (5–15 lines)
+      render: python
+    validations:
+      required: true
+
+  - type: textarea
+    id: bug_explanations
+    attributes:
+      label: Bugs Hidden in This Snippet (Line Numbers + Fix)
+      description: List each buggy line number, what breaks in production, and the clean Odoo 20 fix.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: ce_confirm
+    attributes:
+      label: Community Edition Confirmation
+      options:
+        - label: I confirm this snippet targets Odoo 20.0 Community Edition (CE) only (no Enterprise modules).
+          required: true

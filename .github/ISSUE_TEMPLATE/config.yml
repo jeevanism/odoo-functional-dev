@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Live Odoo 20 Engineering Workbench
+    url: https://odoo-functional-dev.jeevz-dev.workers.dev
+    about: Browse existing lessons, Error Hub entries, Migration diffs, and the Model Map before submitting duplicates.
+  - name: Contribution Guide
+    url: https://github.com/jeevanism/odoo-functional-dev/blob/20.0/CONTRIBUTING.md
+    about: Read our Odoo 20.0 Community Edition (CE) rules and direct PR templates.

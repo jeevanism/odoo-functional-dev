@@ -1,0 +1,53 @@
+name: "Lesson / Domain: Propose ERP Flow Guide"
+description: Suggest or outline a new Odoo 20.0 CE (or OCA 20.0) functional-to-technical engineering lesson.
+title: "[New Lesson]: "
+labels: ["content:lesson", "odoo-20.0"]
+body:
+  - type: input
+    id: domain_title
+    attributes:
+      label: Business Domain / Lesson Title
+      placeholder: "Multi-Currency Supplier Bills & Exchange Difference Posting"
+    validations:
+      required: true
+
+  - type: input
+    id: apps
+    attributes:
+      label: Core CE / OCA 20.0 Modules Involved
+      placeholder: "account, purchase, stock_account (or OCA/queue queue_job)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: business_trigger
+    attributes:
+      label: Business Trigger (Real ERP Scenario)
+      description: Describe the real-world company workflow and engineering constraint.
+    validations:
+      required: true
+
+  - type: textarea
+    id: dual_lens_outline
+    attributes:
+      label: Functional Steps -> Python Hooks & Tables
+      description: |
+        Briefly map 2–4 steps:
+        - Step 1: UI Click -> model.method() -> tables written
+        - Step 2: UI Click -> model.method() -> tables written
+    validations:
+      required: true
+
+  - type: input
+    id: oca_links
+    attributes:
+      label: Upstream Odoo 20.0 / OCA Repo Reference Links (if applicable)
+      placeholder: "https://github.com/OCA/.../tree/20.0/..."
+
+  - type: checkboxes
+    id: ce_confirm
+    attributes:
+      label: Community Edition Confirmation
+      options:
+        - label: I confirm this proposal uses Odoo 20.0 Community Edition (CE) or open-source OCA 20.0 modules only (no Enterprise features).
+          required: true

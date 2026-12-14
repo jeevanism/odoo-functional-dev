@@ -1,0 +1,55 @@
+name: "v20 Migration: Submit Breaking Change"
+description: Submit an Odoo v19 -> v20 API, security, JS/Owl, or XML breaking change verified against odoo/odoo 20.0.
+title: "[v20 Migration]: "
+labels: ["content:migration", "odoo-20.0"]
+body:
+  - type: input
+    id: migration_title
+    attributes:
+      label: Short Title
+      placeholder: "Unified ir.access replaces ir.model.access.csv + ir.rule"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: impact_level
+    attributes:
+      label: Impact Level
+      options:
+        - Breaking
+        - Architecture Shift
+        - Deprecation
+    validations:
+      required: true
+
+  - type: textarea
+    id: legacy_code
+    attributes:
+      label: Legacy Pattern (v18 / v19)
+      render: python
+    validations:
+      required: true
+
+  - type: textarea
+    id: v20_code
+    attributes:
+      label: Odoo 20.0 CE Pattern
+      render: python
+    validations:
+      required: true
+
+  - type: textarea
+    id: verification_notes
+    attributes:
+      label: Core File / Upgrade Script Proof & Checklist
+      description: Reference the exact file in odoo/odoo (branch 20.0) or odoo/upgrade_code/ script if applicable.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: ce_confirm
+    attributes:
+      label: Community Edition Confirmation
+      options:
+        - label: I confirm this migration diff applies to Odoo 20.0 Community Edition (CE) with zero proprietary Enterprise code.
+          required: true
