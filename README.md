@@ -1,5 +1,7 @@
 # Odoo 20 Engineering Handbook
 
+**Live Workbench:** https://odoo-functional-dev.jeevz-dev.workers.dev
+
 An interactive, source-verified **Odoo 20.0 Community Edition (CE)** learning workbench built specifically for **Odoo developers**.
 
 Instead of isolated framework snippets or outdated v15–v18 blog posts, this platform connects **real ERP business workflows** (`sale`, `stock`, `purchase`, `stock_account`, `account`, `mrp`, `point_of_sale`, `pos_stock`) directly to **production software engineering**—helping developers write **performance-optimized, upgrade-safe, multi-module-clean custom modules**.
