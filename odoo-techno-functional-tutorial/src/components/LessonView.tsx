@@ -136,6 +136,26 @@ export function LessonView({
           <span className="font-semibold text-slate-800">Engineering Constraint: </span>
           {lesson.businessTrigger.constraint}
         </p>
+        {lesson.ocaReferences && lesson.ocaReferences.length > 0 && (
+          <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-slate-700">
+              OCA 20.0 Source References:
+            </span>
+            {lesson.ocaReferences.map((ref) => (
+              <a
+                key={ref.url}
+                href={ref.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-mono text-[#714B67] bg-[#714B67]/5 hover:bg-[#714B67]/10 border border-[#714B67]/20 rounded transition-colors"
+              >
+                <span>{ref.label}</span>
+                <span className="text-[10px] text-slate-500">({ref.license})</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Dual-Lens Walkthrough: Functional vs Technical Toggle */}
@@ -505,10 +525,15 @@ export function LessonView({
               <span aria-hidden="true" className="text-slate-500">·</span>
               <span className="text-slate-400">One-Click Copy &amp; Run</span>
               <span aria-hidden="true" className="text-slate-500">·</span>
-              <span className="font-mono text-slate-400 inline-flex items-center gap-1">
+              <a
+                href={`https://github.com/${lesson.sandbox.companionPath}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-slate-300 hover:text-white inline-flex items-center gap-1 transition-colors"
+              >
                 <span>github.com/{lesson.sandbox.companionPath}</span>
                 <ExternalLink className="w-3 h-3" />
-              </span>
+              </a>
             </div>
             <div className="font-mono text-xs text-slate-100 overflow-x-auto whitespace-nowrap py-1">
               $ {lesson.sandbox.odooBinCommand}

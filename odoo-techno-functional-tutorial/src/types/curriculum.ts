@@ -108,6 +108,12 @@ export interface Lesson {
     lines: PrDiffLine[];
   };
   sandbox: SandboxCheck;
+  ocaReferences?: {
+    label: string;
+    repo: string;
+    url: string;
+    license: string;
+  }[];
   keyTakeaways: string[];
 }
 
