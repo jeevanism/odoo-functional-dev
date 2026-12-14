@@ -4,3 +4,6 @@
 **/.env.*
 **/__pycache__/
 *.pyc
+odoo-functional-dev.txt
+odoo-functional-dev-arch.txt
+v1-source-extraction.md

@@ -42,9 +42,7 @@ odoo-techno-functional-website/
 ├── domains/                           # Business-domain configs for AST extraction
 ├── scripts/extract_domain_feed.py     # Python AST + CSV extractor reading local odoo-20.0-ref CE source
 ├── ai-feeds/                          # Extracted LLM-ready CE Markdown dossiers per domain
-├── screens/                           # Preview screenshots
-├── odoo-functional-dev.txt            # Curriculum blueprint
-└── odoo-functional-dev-arch.txt       # Product & technical architecture notes
+└── screens/                           # Preview screenshots
 ```
 
 ---
